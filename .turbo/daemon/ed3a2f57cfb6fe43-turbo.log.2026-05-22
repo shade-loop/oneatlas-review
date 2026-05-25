@@ -1,0 +1,27 @@
+2026-05-22T19:09:28.915494Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\executor\\.templates\\base\\package.json"), AnchoredSystemPathBuf("apps\\executor\\.templates\\base\\tsconfig.json"), AnchoredSystemPathBuf("apps\\executor")}
+2026-05-22T19:09:28.916666Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/executor"), path: AnchoredSystemPathBuf("apps\\executor") }}))
+2026-05-22T19:09:58.721501Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\web\\.clerk\\.tmp"), AnchoredSystemPathBuf("apps\\web\\.clerk\\.tmp\\keyless.json"), AnchoredSystemPathBuf("apps\\web\\.clerk"), AnchoredSystemPathBuf("apps\\web"), AnchoredSystemPathBuf("apps\\web\\.clerk\\.tmp\\README.md"), AnchoredSystemPathBuf("apps\\web\\clerk.lock")}
+2026-05-22T19:09:58.724177Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("oneatlas"), path: AnchoredSystemPathBuf("apps\\web") }}))
+2026-05-22T19:16:28.129708Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("")}
+2026-05-22T19:16:28.132648Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({}))
+2026-05-22T19:16:37.703335Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("")}
+2026-05-22T19:16:37.703362Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({}))
+2026-05-22T19:16:40.003182Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\api")}
+2026-05-22T19:16:40.004384Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/api"), path: AnchoredSystemPathBuf("apps\\api") }}))
+2026-05-22T19:16:41.908034Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\web")}
+2026-05-22T19:16:41.908227Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("oneatlas"), path: AnchoredSystemPathBuf("apps\\web") }}))
+2026-05-22T19:16:41.960827Z  WARN turborepo_lib::package_changes_watcher: hashes are the same, no need to rerun
+2026-05-22T19:16:44.004339Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\executor")}
+2026-05-22T19:16:44.004416Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/executor"), path: AnchoredSystemPathBuf("apps\\executor") }}))
+2026-05-22T19:16:44.098470Z  WARN turborepo_lib::package_changes_watcher: hashes are the same, no need to rerun
+2026-05-22T19:16:46.498616Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("packages\\db")}
+2026-05-22T19:16:46.498663Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/db"), path: AnchoredSystemPathBuf("packages\\db") }}))
+2026-05-22T19:22:09.621030Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\api\\src\\lib\\materializer.ts")}
+2026-05-22T19:22:09.624280Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/api"), path: AnchoredSystemPathBuf("apps\\api") }}))
+2026-05-22T19:23:01.206617Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("packages\\ai-engine\\src\\scratch\\trace_backticks_advanced.js")}
+2026-05-22T19:23:01.207484Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/ai-engine"), path: AnchoredSystemPathBuf("packages\\ai-engine") }}))
+2026-05-22T19:23:03.595398Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("packages\\ai-engine\\src\\scratch\\ts_parse.js")}
+2026-05-22T19:23:03.595427Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/ai-engine"), path: AnchoredSystemPathBuf("packages\\ai-engine") }}))
+2026-05-22T19:24:56.685806Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2026-05-22T19:25:53.420523Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\executor\\.templates\\base\\package.json"), AnchoredSystemPathBuf("apps\\executor\\.templates\\base\\tsconfig.json")}
+2026-05-22T19:25:53.421396Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@oneatlas/executor"), path: AnchoredSystemPathBuf("apps\\executor") }}))
