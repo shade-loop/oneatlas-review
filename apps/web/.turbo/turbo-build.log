@@ -1,0 +1,22 @@
+$ next build && rm -rf .next/cache/webpack
+   ▲ Next.js 15.5.18
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (205kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ✓ Compiled successfully in 35.7s
+   Linting and checking validity of types ...
+Failed to compile.
+
+./src/lib/api.ts:7:13
+Type error: Property 'getToken' does not exist on type 'Promise<SessionAuthWithRedirect>'.
+
+[0m [90m  5 |[39m [36masync[39m [36mfunction[39m getAuthHeader()[33m:[39m [33mPromise[39m[33m<[39m[33mRecord[39m[33m<[39m[33mstring[39m[33m,[39m string[33m>>[39m {
+ [90m  6 |[39m   [36mtry[39m {
+[31m[1m>[22m[39m[90m  7 |[39m     [36mconst[39m { getToken } [33m=[39m auth()[33m;[39m
+ [90m    |[39m             [31m[1m^[22m[39m
+ [90m  8 |[39m     [36mconst[39m token [33m=[39m [36mawait[39m getToken()[33m;[39m
+ [90m  9 |[39m     [36mif[39m (token) [36mreturn[39m { [33mAuthorization[39m[33m:[39m [32m`Bearer ${token}`[39m }[33m;[39m
+ [90m 10 |[39m   } [36mcatch[39m {}[0m
+Next.js build worker exited with code: 1 and signal: null
+[ELIFECYCLE] Command failed with exit code 1.

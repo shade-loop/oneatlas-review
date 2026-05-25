@@ -4,8 +4,8 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL + "/api/v1";
 
 async function getAuthHeader(): Promise<Record<string, string>> {
   try {
-    const { getToken } = auth();
-    const token = await getToken();
+    const session = await auth();
+    const token = await session?.getToken();
     if (token) return { Authorization: `Bearer ${token}` };
   } catch {}
   return {};
