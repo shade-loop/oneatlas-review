@@ -2,42 +2,26 @@
 import { useEffect, useRef, useState } from "react";
 
 export function Platform() {
-  // platform glow follow
   const platformRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-
-  // stack 3D
   const sceneRef = useRef<HTMLDivElement>(null);
   const stack3dRef = useRef<HTMLDivElement>(null);
   const [layerOrder, setLayerOrder] = useState(0);
-  const translateZs = [160, 110, 60, 10, -40];
-
-  // terminal
+  const translateZs = [80, 55, 30, 5, -20];
   const tileHostingRef = useRef<HTMLElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   const terminalIntervalRef = useRef<number | null>(null);
-
-  // deploy step detail
   const [stepDetail, setStepDetail] = useState("");
   const [stepDetailVisible, setStepDetailVisible] = useState(false);
-
-  // role dropdown
   const [selectedRole, setSelectedRole] = useState("admin");
   const [roleOpen, setRoleOpen] = useState(false);
   const roleRowRef = useRef<HTMLDivElement>(null);
-
-  // task row
   const [taskRowOpen, setTaskRowOpen] = useState(false);
-
-  // orbit tooltip
   const [tooltipName, setTooltipName] = useState("Stripe");
   const [tooltipVisible, setTooltipVisible] = useState(false);
-
-  // speed counter
   const speedNumRef = useRef<HTMLDivElement>(null);
   const [speedCount, setSpeedCount] = useState(0);
 
-  // Platform glow follow
   useEffect(() => {
     const sec = platformRef.current;
     const glow = glowRef.current;
@@ -52,7 +36,6 @@ export function Platform() {
     return () => sec.removeEventListener("mousemove", onMove);
   }, []);
 
-  // Stack 3D rotation + click cycling
   useEffect(() => {
     const scene = sceneRef.current;
     const stack = stack3dRef.current;
@@ -63,9 +46,7 @@ export function Platform() {
       const y = (e.clientY - rect.top) / rect.height - 0.5;
       stack.style.transform = `rotateX(${56 + y * 12}deg) rotateZ(${-32 + x * 12}deg)`;
     };
-    const onLeave = () => {
-      stack.style.transform = "";
-    };
+    const onLeave = () => { stack.style.transform = ""; };
     scene.addEventListener("mousemove", onMove);
     scene.addEventListener("mouseleave", onLeave);
     return () => {
@@ -74,34 +55,21 @@ export function Platform() {
     };
   }, []);
 
-  const handleStackClick = () => {
-    setLayerOrder((p) => (p + 1) % 5);
-  };
+  const handleStackClick = () => setLayerOrder((p) => (p + 1) % 5);
 
-  // Apply layer transforms
   useEffect(() => {
     const stack = stack3dRef.current;
     if (!stack) return;
     const layers = stack.querySelectorAll<HTMLDivElement>(".layer");
-    const reordered = translateZs
-      .slice(layerOrder)
-      .concat(translateZs.slice(0, layerOrder));
-    layers.forEach((l, i) => {
-      l.style.transform = `translateZ(${reordered[i]}px)`;
-    });
+    const reordered = translateZs.slice(layerOrder).concat(translateZs.slice(0, layerOrder));
+    layers.forEach((l, i) => { l.style.transform = `translateZ(${reordered[i]}px)`; });
   }, [layerOrder]);
 
-  // Terminal logs on hover
   useEffect(() => {
     const tile = tileHostingRef.current;
     const terminal = terminalRef.current;
     if (!tile || !terminal) return;
-    const logMessages = [
-      "> building packages...",
-      "> compiling assets...",
-      "> deploying to edge...",
-      "> warming caches...",
-    ];
+    const logMessages = ["> building...", "> deploying...", "> done ✓"];
     let idx = 0;
     const onEnter = () => {
       if (terminalIntervalRef.current) return;
@@ -109,12 +77,10 @@ export function Platform() {
         const line = document.createElement("div");
         line.className = "terminal-line";
         line.textContent = logMessages[idx % logMessages.length];
+        terminal.innerHTML = "";
         terminal.appendChild(line);
-        terminal.scrollTop = terminal.scrollHeight;
-        if (terminal.children.length > 10 && terminal.firstChild)
-          terminal.firstChild.remove();
         idx++;
-      }, 500);
+      }, 800);
     };
     const onLeave = () => {
       if (terminalIntervalRef.current) {
@@ -131,14 +97,12 @@ export function Platform() {
     };
   }, []);
 
-  // Role dropdown click-outside
   useEffect(() => {
     const onDocClick = () => setRoleOpen(false);
     document.addEventListener("click", onDocClick);
     return () => document.removeEventListener("click", onDocClick);
   }, []);
 
-  // Speed count-up on intersect
   useEffect(() => {
     const el = speedNumRef.current;
     if (!el) return;
@@ -163,16 +127,9 @@ export function Platform() {
     return () => obs.disconnect();
   }, []);
 
-  const handleStepHover = (detail: string) => {
-    setStepDetail(detail);
-    setStepDetailVisible(true);
-  };
+  const handleStepHover = (detail: string) => { setStepDetail(detail); setStepDetailVisible(true); };
   const handleStepLeave = () => setStepDetailVisible(false);
-
-  const handleChipHover = (name: string) => {
-    setTooltipName(name);
-    setTooltipVisible(true);
-  };
+  const handleChipHover = (name: string) => { setTooltipName(name); setTooltipVisible(true); };
   const handleChipLeave = () => setTooltipVisible(false);
 
   return (
@@ -184,61 +141,35 @@ export function Platform() {
             <span className="pf-eyebrow">
               <span className="num">02</span>Platform
             </span>
-            <h2 className="pf-title">
-              Everything
-              <br />
-              you need,
+            <h2 className="pf-title" style={{ fontSize: "clamp(32px,4.5vw,60px)" }}>
+              Everything you need,
               <br />
               <span className="grad">built-in.</span>
             </h2>
           </div>
-          <div className="pf-meta">
-            <p className="pf-sub">
-              A complete stack delivered as one product. Database, auth,
-              hosting, jobs, integrations and edge — all preconfigured, all
-              working together from day one.
-            </p>
-            <div className="pf-stats">
-              <div className="pf-stat">
-                <div className="n grad-purple">12+</div>
-                <div className="l">Built-in services</div>
-              </div>
-              <div className="pf-stat">
-                <div className="n grad-coral">500+</div>
-                <div className="l">Integrations</div>
-              </div>
-              <div className="pf-stat">
-                <div className="n grad-mint">0</div>
-                <div className="l">DevOps required</div>
-              </div>
-            </div>
-          </div>
+          {/* Subtitle paragraph removed */}
         </header>
 
         <div className="pf-bento">
-          {/* Hero tile with 3D stack */}
+          {/* Hero tile — Core Stack */}
           <article className="pf-tile t-hero">
             <span className="pf-tile-tag">
               <span className="dot" />Core stack
             </span>
             <div className="hero-left">
-              <div className="hero-pills">
+              <div className="hero-pills" style={{ gap: 4 }}>
                 <span className="hero-pill">auto-schema</span>
                 <span className="hero-pill">REST + GraphQL</span>
                 <span className="hero-pill">RLS</span>
                 <span className="hero-pill">realtime</span>
               </div>
-              <div className="hero-body">
-                <div className="pf-tile-title">
-                  Your full stack,
-                  <br />
-                  delivered as one product.
-                </div>
-                <p className="pf-tile-desc">
-                  Every app ships with database, API, auth, jobs and hosting wired together.
+              <div className="hero-body" style={{ marginTop: 8 }}>
+                <div className="pf-tile-title" style={{ fontSize: 18 }}>AI-Native Backend.</div>
+                <p className="pf-tile-desc" style={{ fontSize: 13, marginTop: 4 }}>
+                  Generate APIs, logic, automations, and storage instantly — no servers or boilerplate required.
                 </p>
               </div>
-              <a className="hero-cta" href="#">
+              <a className="hero-cta" href="#" style={{ marginTop: 10, fontSize: 13, padding: "7px 14px" }}>
                 Open the stack
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12" />
@@ -246,73 +177,28 @@ export function Platform() {
                 </svg>
               </a>
             </div>
-            <div className="hero-stack-col">
+            <div className="hero-stack-col" style={{ height: 180 }}>
               <div className="stack-glow" />
-              <div className="stack-scene" aria-hidden="true" ref={sceneRef} onClick={handleStackClick}>
+              <div className="stack-scene" aria-hidden="true" ref={sceneRef} onClick={handleStackClick} style={{ height: 180 }}>
                 <div className="stack-float">
                   <div className="stack-3d" ref={stack3dRef}>
-                    <div className="layer l1">
-                      <div className="badge">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <ellipse cx="12" cy="5" rx="9" ry="3" />
-                          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-                          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                        </svg>
+                    {[
+                      { cls: "l1", icon: <><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></>, name: "Database", meta: "contacts · orders" },
+                      { cls: "l2", icon: <><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>, name: "Auth & RLS", meta: "roles · SSO" },
+                      { cls: "l3", icon: <><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></>, name: "REST + Realtime", meta: "/api/* · ws" },
+                      { cls: "l4", icon: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>, name: "Scheduled jobs", meta: "cron · queues" },
+                      { cls: "l5", icon: <><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z" /></>, name: "Edge hosting", meta: "global · fast" },
+                    ].map((l) => (
+                      <div key={l.cls} className={`layer ${l.cls}`}>
+                        <div className="badge">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">{l.icon}</svg>
+                        </div>
+                        <div>
+                          <div className="lname" style={{ fontSize: 11 }}>{l.name}</div>
+                          <div className="lmeta" style={{ fontSize: 9 }}>{l.meta}</div>
+                        </div>
                       </div>
-                      <div>
-                        <div className="lname">Database</div>
-                        <div className="lmeta">contacts · orders · users</div>
-                      </div>
-                    </div>
-                    <div className="layer l2">
-                      <div className="badge">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="3" y="11" width="18" height="11" rx="2" />
-                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div className="lname">Auth &amp; RLS</div>
-                        <div className="lmeta">roles · sessions · SSO</div>
-                      </div>
-                    </div>
-                    <div className="layer l3">
-                      <div className="badge">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="16 18 22 12 16 6" />
-                          <polyline points="8 6 2 12 8 18" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div className="lname">REST + Realtime API</div>
-                        <div className="lmeta">/api/* · websockets</div>
-                      </div>
-                    </div>
-                    <div className="layer l4">
-                      <div className="badge">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="10" />
-                          <polyline points="12 6 12 12 16 14" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div className="lname">Scheduled jobs</div>
-                        <div className="lmeta">cron · queues · retries</div>
-                      </div>
-                    </div>
-                    <div className="layer l5">
-                      <div className="badge">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="2" y1="12" x2="22" y2="12" />
-                          <path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div className="lname">Edge hosting</div>
-                        <div className="lmeta">global · sub-100ms</div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -324,52 +210,33 @@ export function Platform() {
             <span className="pf-tile-tag">
               <span className="dot" />1-click hosting
             </span>
-            <div className="pf-tile-visual">
+            <div className="pf-tile-visual" style={{ padding: "8px 0" }}>
               <div className="deploy-vis">
                 <div className="deploy-url">
                   <span className="pad" />
-                  <span className="addr">acme-tools.oneatlas.app</span>
+                  <span className="addr" style={{ fontSize: 11 }}>acme-tools.oneatlas.app</span>
                   <span className="pill-live">LIVE</span>
                 </div>
                 <div className="deploy-progress" />
                 <div className="deploy-steps">
-                  <span
-                    className="ok"
-                    onMouseEnter={() => handleStepHover("Compiled successfully (2.1s)")}
-                    onMouseLeave={handleStepLeave}
-                  >
-                    ✓ build
-                  </span>
-                  <span
-                    className="ok"
-                    onMouseEnter={() => handleStepHover("Deployed to us-east-1 (4.5s)")}
-                    onMouseLeave={handleStepLeave}
-                  >
-                    ✓ deploy
-                  </span>
-                  <span
-                    onMouseEnter={() => handleStepHover("Propagating to edge...")}
-                    onMouseLeave={handleStepLeave}
-                  >
-                    ⟳ warm edge
-                  </span>
+                  <span className="ok" onMouseEnter={() => handleStepHover("Compiled (2.1s)")} onMouseLeave={handleStepLeave}>✓ build</span>
+                  <span className="ok" onMouseEnter={() => handleStepHover("Deployed (4.5s)")} onMouseLeave={handleStepLeave}>✓ deploy</span>
+                  <span onMouseEnter={() => handleStepHover("Propagating...")} onMouseLeave={handleStepLeave}>⟳ warm edge</span>
                 </div>
+                <div className="step-detail" style={{ opacity: stepDetailVisible ? 1 : 0, fontSize: 10 }}>{stepDetail}</div>
+                {/* Terminal — minimal, 1 line only */}
                 <div
-                  className="step-detail"
-                  style={{ opacity: stepDetailVisible ? 1 : 0 }}
+                  className="terminal-window"
+                  ref={terminalRef}
+                  style={{ minHeight: 28, maxHeight: 28, padding: "5px 10px", fontSize: 11, overflow: "hidden" }}
                 >
-                  {stepDetail}
-                </div>
-                <div className="terminal-window" ref={terminalRef}>
                   <div className="terminal-line">&gt; build started</div>
                 </div>
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Go live in one click.</div>
-              <p className="pf-tile-desc">
-                Custom domains, SSL and global edge — included with every app.
-              </p>
+              <div className="pf-tile-title">One-Click Launch.</div>
+              <p className="pf-tile-desc">Ship AI products globally in seconds — hosting, scaling, and infrastructure already handled.</p>
             </div>
           </article>
 
@@ -387,41 +254,21 @@ export function Platform() {
                   <div className="auth-av a4">R</div>
                   <div className="auth-av a5">+12</div>
                 </div>
-                <div
-                  className="auth-role-row"
-                  ref={roleRowRef}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setRoleOpen((o) => !o);
-                  }}
-                >
+                <div className="auth-role-row" ref={roleRowRef} onClick={(e) => { e.stopPropagation(); setRoleOpen((o) => !o); }}>
                   <span className="k">role:</span>
                   <span>{selectedRole}</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9" /></svg>
                   <div className={`role-dropdown ${roleOpen ? "open" : ""}`}>
                     {["admin", "editor", "viewer"].map((r) => (
-                      <span
-                        key={r}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedRole(r);
-                          setRoleOpen(false);
-                        }}
-                      >
-                        {r}
-                      </span>
+                      <span key={r} onClick={(e) => { e.stopPropagation(); setSelectedRole(r); setRoleOpen(false); }}>{r}</span>
                     ))}
                   </div>
                 </div>
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Auth, roles &amp; permissions.</div>
-              <p className="pf-tile-desc">
-                Login, signup and row-level security wired in.
-              </p>
+              <div className="pf-tile-title">Authentication &amp; Access Control.</div>
+              <p className="pf-tile-desc">Built-in auth, permissions, and user roles ready from day one.</p>
             </div>
           </article>
 
@@ -432,21 +279,9 @@ export function Platform() {
             </span>
             <div className="pf-tile-visual">
               <div className="cron-vis">
-                <div className="cron-row">
-                  <span className="ind run" />
-                  <span className="nm">Send digest</span>
-                  <span className="sch">every 1h</span>
-                </div>
-                <div className="cron-row">
-                  <span className="ind done" />
-                  <span className="nm">Sync inventory</span>
-                  <span className="sch">0 */6 * * *</span>
-                </div>
-                <div className="cron-row">
-                  <span className="ind idle" />
-                  <span className="nm">Refresh KPIs</span>
-                  <span className="sch">@daily</span>
-                </div>
+                <div className="cron-row"><span className="ind run" /><span className="nm">Send digest</span><span className="sch">every 1h</span></div>
+                <div className="cron-row"><span className="ind done" /><span className="nm">Sync inventory</span><span className="sch">0 */6 * * *</span></div>
+                <div className="cron-row"><span className="ind idle" /><span className="nm">Refresh KPIs</span><span className="sch">@daily</span></div>
                 <div className={`add-task-row ${taskRowOpen ? "open" : ""}`}>
                   <input type="text" placeholder="Job name" />
                   <input type="text" placeholder="cron expression" />
@@ -455,20 +290,16 @@ export function Platform() {
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Scheduled jobs &amp; workflows.</div>
-              <p className="pf-tile-desc">
-                Cron, queues, retries and webhook fan-out — managed for you.
-              </p>
-              <button className="add-task-btn" onClick={() => setTaskRowOpen((o) => !o)}>
-                + New Job
-              </button>
+              <div className="pf-tile-title">Agents &amp; Automated Workflows.</div>
+              <p className="pf-tile-desc">Let AI agents and automations run your operations in the background 24/7.</p>
+              <button className="add-task-btn" onClick={() => setTaskRowOpen((o) => !o)}>+ New Job</button>
             </div>
           </article>
 
-          {/* Integrations orbit */}
+          {/* Integrations */}
           <article className="pf-tile t-int">
             <span className="pf-tile-tag">
-              <span className="dot" />500+ integrations
+              <span className="dot" />Integrations
             </span>
             <div className="pf-tile-visual">
               <div className="int-vis">
@@ -484,31 +315,17 @@ export function Platform() {
                       { cls: "c5", name: "Notion", glyph: "N" },
                       { cls: "c6", name: "Zapier", glyph: "Z" },
                     ].map((chip) => (
-                      <span
-                        key={chip.cls}
-                        className={`chip-i ${chip.cls}`}
-                        onMouseEnter={() => handleChipHover(chip.name)}
-                        onMouseLeave={handleChipLeave}
-                      >
-                        {chip.glyph}
-                      </span>
+                      <span key={chip.cls} className={`chip-i ${chip.cls}`} onMouseEnter={() => handleChipHover(chip.name)} onMouseLeave={handleChipLeave}>{chip.glyph}</span>
                     ))}
                   </div>
                   <div className="orbit-center">+</div>
-                  <div
-                    className="chip-tooltip"
-                    style={{ opacity: tooltipVisible ? 1 : 0 }}
-                  >
-                    {tooltipName}
-                  </div>
+                  <div className="chip-tooltip" style={{ opacity: tooltipVisible ? 1 : 0 }}>{tooltipName}</div>
                 </div>
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Plug into your stack.</div>
-              <p className="pf-tile-desc">
-                Payments, comms, storage, CRMs — already mapped.
-              </p>
+              <div className="pf-tile-title">Deep Integrations.</div>
+              <p className="pf-tile-desc">Connect AI models, payments, CRMs, email, and thousands of tools in just a few clicks.</p>
             </div>
           </article>
 
@@ -531,26 +348,15 @@ export function Platform() {
                         <stop offset="100%" stopColor="#9B6CFB" stopOpacity="0" />
                       </linearGradient>
                     </defs>
-                    <path
-                      d="M0,28 C20,24 30,20 50,22 C70,24 90,12 110,14 C130,16 150,8 170,10 L200,8 L200,36 L0,36 Z"
-                      fill="url(#sparkG)"
-                    />
-                    <path
-                      d="M0,28 C20,24 30,20 50,22 C70,24 90,12 110,14 C130,16 150,8 170,10 L200,8"
-                      fill="none"
-                      stroke="#9B6CFB"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
+                    <path d="M0,28 C20,24 30,20 50,22 C70,24 90,12 110,14 C130,16 150,8 170,10 L200,8 L200,36 L0,36 Z" fill="url(#sparkG)" />
+                    <path d="M0,28 C20,24 30,20 50,22 C70,24 90,12 110,14 C130,16 150,8 170,10 L200,8" fill="none" stroke="#9B6CFB" strokeWidth="1.8" strokeLinecap="round" />
                   </svg>
                 </div>
               </div>
             </div>
             <div className="pf-tile-body">
-              <div className="pf-tile-title">Fast, everywhere.</div>
-              <p className="pf-tile-desc">
-                Edge-optimised, sub-100ms median worldwide.
-              </p>
+              <div className="pf-tile-title">Visual Database &amp; Content Layer.</div>
+              <p className="pf-tile-desc">Manage your app's data, content, and workflows visually without touching backend code.</p>
             </div>
           </article>
         </div>

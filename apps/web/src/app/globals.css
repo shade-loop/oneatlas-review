@@ -292,9 +292,10 @@
   .prompt-input::placeholder { color: var(--ink-mute); }
   .prompt-row {
     display: flex; align-items: center; justify-content: space-between;
-    margin-top: 10px; gap: 12px;
+    margin-top: 10px; gap: 8px;
   }
-  .prompt-row-left, .prompt-row-right { display: flex; align-items: center; gap: 8px; }
+  .prompt-row-left { display: flex; align-items: center; gap: 8px; }
+  .prompt-row-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .icon-btn {
     width: 36px; height: 36px;
     display: grid; place-items: center;
@@ -375,7 +376,92 @@
     font-size: 13px; font-weight: 600; color: var(--ink);
     letter-spacing: -.01em;
   }
-
+  /* ── Premium Chips ── */
+.premium-chips {
+  width: 100%;
+  max-width: 720px;
+  margin: 20px auto 0;
+  padding: 0 4px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.premium-chips .pc {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  cursor: pointer;
+  overflow: hidden;
+  border: none;
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 -1px 0 rgba(10,37,64,.04) inset, 0 1px 2px rgba(10,37,64,.04), 0 6px 14px -8px rgba(10,37,64,.10);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s, background .25s;
+}
+.premium-chips .pc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, rgba(10,37,64,.10) 0%, rgba(10,37,64,.05) 40%, rgba(10,37,64,.02) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.premium-chips .pc::after {
+  content: '';
+  position: absolute;
+  width: 140%; height: 140%;
+  left: -20%; top: -50%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tc) 22%, transparent), transparent 55%);
+  opacity: .55;
+  transition: opacity .35s;
+  pointer-events: none;
+}
+.premium-chips .pc:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 0 rgba(255,255,255,1) inset, 0 0 0 1px color-mix(in oklab, var(--tc) 22%, transparent), 0 1px 2px rgba(10,37,64,.06), 0 18px 38px -16px color-mix(in oklab, var(--tc) 45%, transparent), 0 8px 18px -10px rgba(10,37,64,.16);
+}
+.premium-chips .pc:hover::after { opacity: 1; }
+.premium-chips .pc-ico {
+  position: relative;
+  z-index: 1;
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--tc-deep);
+  background: linear-gradient(160deg, #FFFFFF 0%, var(--tc-soft) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,1) inset, 0 0 0 1px color-mix(in oklab, var(--tc) 18%, transparent), 0 4px 10px -4px color-mix(in oklab, var(--tc) 40%, transparent);
+}
+.premium-chips .pc-ico svg { width: 20px; height: 20px; }
+.premium-chips .pc-label {
+  position: relative;
+  z-index: 1;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -.01em;
+  text-align: center;
+  line-height: 1.15;
+}
+.premium-chips .pc.t-tool  { --tc: #635BFF; --tc-soft: #E8E7FF; --tc-deep: #4A40B8; }
+.premium-chips .pc.t-dash  { --tc: #E08148; --tc-soft: #FFE9DC; --tc-deep: #C45A1F; }
+.premium-chips .pc.t-port  { --tc: #00B89A; --tc-soft: #E0FBF4; --tc-deep: #007964; }
+.premium-chips .pc.t-crm   { --tc: #E83B7C; --tc-soft: #FFE3EE; --tc-deep: #C41763; }
+.premium-chips .pc.t-ai    { --tc: #00A37A; --tc-soft: #DCFAF0; --tc-deep: #007964; }
+.premium-chips .pc.t-admin { --tc: #C58A0F; --tc-soft: #FFF1CF; --tc-deep: #A36F00; }
+@media (max-width: 640px) {
+  .premium-chips { grid-template-columns: repeat(3, 1fr); }
+}
   /* Try row */
   .try-row {
     margin: 16px auto 0;
@@ -652,8 +738,9 @@
   .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
   .hero-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: var(--indigo); padding: 5px 10px; background: rgba(255,255,255,.85); border: 1px solid rgba(99,91,255,.22); border-radius: 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; }
   .hero-body { margin-bottom: 18px; } .hero-body .pf-tile-title { font-size: 28px; max-width: 460px; } .hero-body .pf-tile-desc { font-size: 14.5px; max-width: 440px; }
-  .hero-cta { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 11px 18px; background: var(--ink); color: white; border-radius: 999px; font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 20px rgba(10,37,64,.25); transition: transform .25s, box-shadow .25s; text-decoration: none; }
-  .hero-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(10,37,64,.32); }
+  .hero-cta { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 10px 18px; background: black; color: white; border: 1.5px solid #E3E0FF; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(99,91,255,.10); transition: transform .2s, box-shadow .2s, background .2s; text-decoration: none; }
+  .hero-cta:hover { transform: translateY(-2px); background: black; box-shadow: 0 6px 18px rgba(99,91,255,.18); }
+  .hero-cta svg { width: 15px; height: 15px; }
 
   .stack-scene { position: absolute; inset: 0; perspective: 1400px; z-index: 2; }
   .stack-float { position: absolute; inset: 0; transform-style: preserve-3d; animation: stackFloat 8s ease-in-out infinite alternate; }
@@ -1296,9 +1383,11 @@
   .hero-inner { max-width: 100%; }
   h1.hero-title { font-size: clamp(26px, 7vw, 44px); white-space: normal; letter-spacing: -.03em; line-height: 1.1; }
   .hero-sub { font-size: 14px; white-space: normal; max-width: 100%; }
-  .prompt-card { max-width: 100%; padding: 16px 16px 12px; border-radius: 18px; }
+  /* .prompt-card { max-width: 100%; padding: 16px 16px 12px; border-radius: 18px; overflow: hidden; } */
+  .prompt-card { max-width: 100%; padding: 16px 16px 12px; border-radius: 18px; overflow: visible; }
   .prompt-input { font-size: 14px; min-height: 60px; }
-  .prompt-row { flex-wrap: wrap; gap: 8px; }
+  .prompt-row { flex-wrap: nowrap; gap: 3px; justify-content: space-between; padding-right: 4px; }
+  .prompt-row-right { flex-wrap: nowrap; }
   .model-chip { font-size: 12px; padding: 7px 11px; }
   .hero-grid { max-width: 100%; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .hero-grid-ico { width: 38px; height: 38px; }
@@ -1379,8 +1468,8 @@
   .hero { padding: 32px 16px 48px; }
   h1.hero-title { font-size: clamp(24px, 8vw, 36px); letter-spacing: -.025em; }
   .hero-sub { font-size: 13.5px; }
-  .prompt-card { padding: 14px 14px 10px; border-radius: 16px; }
-  .prompt-row-left { flex-wrap: wrap; gap: 6px; }
+  .prompt-card { padding: 14px 14px 10px; border-radius: 16px; overflow: visible !important; }
+  .prompt-row-left { flex-wrap: nowrap; gap: 6px; }
   .hero-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; max-width: 100%; }
   .hero-grid-item { padding: 14px 10px 12px; gap: 8px; }
   .hero-grid-ico { width: 34px; height: 34px; border-radius: 10px; }
@@ -1528,4 +1617,44 @@
   .nav-hamburger { display: none !important; }
   .nav-mobile-menu { display: none !important; }
   .nav-right-desktop { display: flex !important; }
+}
+/* 1. Add this to handle the header grid in Templates.tsx */
+.templates-header-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 48px;
+  align-items: end;
+  margin: 18px 0 40px;
+}
+
+/* 2. Ensure the Templates Grid responds to mobile */
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* 3. Crucial: This fixes the mobile header and grid */
+@media (max-width: 768px) {
+  .templates-header-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+  
+  .templates-grid {
+    grid-template-columns: 1fr !important; /* Forces 1 column on mobile */
+  }
+}
+
+/* 4. Prevent all potential text leaks */
+h1, h2, h3, p, span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+@media (max-width: 480px) {
+  .send-btn { width: 32px !important; height: 32px !important; min-width: 32px !important; }
+  .icon-btn { width: 30px !important; height: 30px !important; min-width: 30px !important; }
+  .model-chip { padding: 4px 8px !important; font-size: 11px !important; gap: 4px !important; }
+  .prompt-row { gap: 3px !important; }
 }

@@ -1,45 +1,17 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useClerk } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GoogleButton } from "./google-button";
 
 export function LoginForm() {
-  const { client, setActive } = useClerk();
-  const [emailAddress, setEmailAddress] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const router = useRouter();
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!client) return;
-
     setLoading(true);
-    setError("");
-
-    try {
-      const result = await client.signIn.create({
-        identifier: emailAddress,
-        password,
-      });
-
-      if (result.status === "complete") {
-        await setActive({ session: result.createdSessionId });
-        router.push("/dashboard");
-      } else {
-        console.log("Additional step required", result);
-        setError("Additional verification required. Please use the main Clerk UI.");
-      }
-    } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || "Invalid email or password");
-    } finally {
-      setLoading(false);
-    }
+    setTimeout(() => setLoading(false), 1200);
   };
 
   return (
@@ -69,13 +41,7 @@ export function LoginForm() {
             <label className="text-sm font-medium text-[#0A2540] mb-1.5 block">
               Email
             </label>
-            <Input
-              type="email"
-              placeholder="you@company.com"
-              value={emailAddress}
-              onChange={(e) => setEmailAddress(e.target.value)}
-              required
-            />
+            <Input type="email" placeholder="you@company.com" required />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -89,21 +55,12 @@ export function LoginForm() {
                 Forgot password?
               </Link>
             </div>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <Input type="password" placeholder="••••••••" required />
           </div>
-
-          {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
-
           <Button
             variant="gradient"
             className="w-full h-11"
-            disabled={loading || !client}
+            disabled={loading}
           >
             {loading ? (
               <span className="inline-flex items-center gap-2">

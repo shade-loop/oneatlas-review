@@ -1,48 +1,17 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useClerk } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GoogleButton } from "./google-button";
 
 export function SignupForm() {
-  const { client, setActive } = useClerk();
-  const [firstName, setFirstName] = useState("");
-  const [emailAddress, setEmailAddress] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const router = useRouter();
 
-  const onSubmit = async (e: React.FormEvent) =>
-    {
-      e.preventDefault();
-    if (!client) return;
-
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     setLoading(true);
-    setError("");
-
-    try {
-      const result = await client.signUp.create({
-        firstName,
-        emailAddress,
-        password,
-      });
-
-      if (result.status === "complete") {
-        await setActive({ session: result.createdSessionId });
-        router.push("/dashboard");
-      } else {
-        console.log("Additional step required", result);
-        setError("Please check your email to verify your account or use the main Clerk UI.");
-      }
-    } catch (err: any) {
-      setError(err.errors?.[0]?.longMessage || "An error occurred during sign up");
-    } finally {
-      setLoading(false);
-    }
+    setTimeout(() => setLoading(false), 1200);
   };
 
   return (
@@ -70,47 +39,26 @@ export function SignupForm() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label className="text-sm font-medium text-[#0A2540] mb-1.5 block">
-              First name
+              Full name
             </label>
-            <Input
-              type="text"
-              placeholder="Jane"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              required
-            />
+            <Input type="text" placeholder="Jane Doe" required />
           </div>
           <div>
             <label className="text-sm font-medium text-[#0A2540] mb-1.5 block">
               Work email
             </label>
-            <Input
-              type="email"
-              placeholder="you@company.com"
-              value={emailAddress}
-              onChange={(e) => setEmailAddress(e.target.value)}
-              required
-            />
+            <Input type="email" placeholder="you@company.com" required />
           </div>
           <div>
             <label className="text-sm font-medium text-[#0A2540] mb-1.5 block">
               Password
             </label>
-            <Input
-              type="password"
-              placeholder="At least 8 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <Input type="password" placeholder="At least 8 characters" required />
           </div>
-
-          {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
-
           <Button
             variant="gradient"
             className="w-full h-11"
-            disabled={loading || !client}
+            disabled={loading}
           >
             {loading ? (
               <span className="inline-flex items-center gap-2">
@@ -118,7 +66,7 @@ export function SignupForm() {
                 Creating account...
               </span>
             ) : (
-              "Sign up"
+              "Create account"
             )}
           </Button>
         </form>

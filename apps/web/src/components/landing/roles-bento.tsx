@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 ════════════════════════════════════════════════ */
 function Constellation() {
   const svgRef = useRef<SVGSVGElement>(null);
-
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -14,34 +13,27 @@ function Constellation() {
     const N = 36;
     let W = window.innerWidth, H = window.innerHeight;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
     const points = Array.from({ length: N }).map(() => ({
       x: Math.random() * W, y: Math.random() * H,
       vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
     }));
-
     const dotEls = points.map(() => {
       const c = document.createElementNS(NS, "circle");
-      c.setAttribute("r", "1.4");
-      c.setAttribute("fill", "rgba(100,87,241,.4)");
-      svg.appendChild(c);
-      return c;
+      c.setAttribute("r", "1.4"); c.setAttribute("fill", "rgba(100,87,241,.4)");
+      svg.appendChild(c); return c;
     });
-      let lineEls: SVGLineElement[] = [];
-      function ensureLines(count: number, svgEl: SVGSVGElement) {
+    let lineEls: SVGLineElement[] = [];
+    function ensureLines(count: number, svgEl: SVGSVGElement) {
       while (lineEls.length < count) {
-      const l = document.createElementNS(NS, "line");
-      l.setAttribute("stroke", "rgba(100,87,241,.18)");
-      l.setAttribute("stroke-width", "1");
-      svgEl.appendChild(l);
-      lineEls.push(l);
-    }
+        const l = document.createElementNS(NS, "line");
+        l.setAttribute("stroke", "rgba(100,87,241,.18)"); l.setAttribute("stroke-width", "1");
+        svgEl.appendChild(l); lineEls.push(l);
+      }
       for (let i = count; i < lineEls.length; i++) {
-        lineEls[i].setAttribute("x1", "0"); lineEls[i].setAttribute("x2", "0");
-        lineEls[i].setAttribute("y1", "0"); lineEls[i].setAttribute("y2", "0");
+        lineEls[i].setAttribute("x1","0"); lineEls[i].setAttribute("x2","0");
+        lineEls[i].setAttribute("y1","0"); lineEls[i].setAttribute("y2","0");
       }
     }
-
     let rafId: number;
     function step() {
       for (const p of points) {
@@ -50,360 +42,113 @@ function Constellation() {
         if (p.y < 0 || p.y > H) p.vy *= -1;
       }
       dotEls.forEach((d, i) => {
-        d.setAttribute("cx", points[i].x.toFixed(1));
-        d.setAttribute("cy", points[i].y.toFixed(1));
+        d.setAttribute("cx", points[i].x.toFixed(1)); d.setAttribute("cy", points[i].y.toFixed(1));
       });
       const connections: { a: number; b: number; d: number }[] = [];
-      for (let i = 0; i < points.length; i++) {
+      for (let i = 0; i < points.length; i++)
         for (let j = i + 1; j < points.length; j++) {
           const dx = points[i].x - points[j].x, dy = points[i].y - points[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
+          const d = Math.sqrt(dx*dx + dy*dy);
           if (d < 160) connections.push({ a: i, b: j, d });
         }
-      }
       if (svg) ensureLines(connections.length, svg);
       connections.forEach((c, idx) => {
-        const a = points[c.a], b = points[c.b];
-        const el = lineEls[idx];
+        const a = points[c.a], b = points[c.b], el = lineEls[idx];
         el.setAttribute("x1", a.x.toFixed(1)); el.setAttribute("y1", a.y.toFixed(1));
         el.setAttribute("x2", b.x.toFixed(1)); el.setAttribute("y2", b.y.toFixed(1));
-        el.setAttribute("stroke", `rgba(100,87,241,${(0.18 * (1 - c.d / 160)).toFixed(2)})`);
+        el.setAttribute("stroke", `rgba(100,87,241,${(0.18*(1-c.d/160)).toFixed(2)})`);
       });
       rafId = requestAnimationFrame(step);
     }
     step();
-
-    const onResize = () => {
-      W = window.innerWidth; H = window.innerHeight;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    };
+    const onResize = () => { W = window.innerWidth; H = window.innerHeight; svg.setAttribute("viewBox",`0 0 ${W} ${H}`); };
     window.addEventListener("resize", onResize);
     return () => { cancelAnimationFrame(rafId); window.removeEventListener("resize", onResize); };
   }, []);
-
-  return (
-    <svg
-      ref={svgRef}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
-      preserveAspectRatio="none"
-    />
-  );
+  return <svg ref={svgRef} style={{ position:"absolute", inset:0, width:"100%", height:"100%", pointerEvents:"none" }} preserveAspectRatio="none" />;
 }
 
 /* ════════════════════════════════════════════════
-   CARD WRAPPER — mouse-tracked glow
+   GLOW CARD
 ════════════════════════════════════════════════ */
-function GlowCard({ children, className = "", style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+function GlowCard({ children, className="", style={} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-
   const onMove = (e: React.MouseEvent) => {
     const r = ref.current!.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    if (glowRef.current) {
-      glowRef.current.style.background = `radial-gradient(380px circle at ${x}px ${y}px, rgba(100,87,241,.13), transparent 55%)`;
-    }
+    if (glowRef.current)
+      glowRef.current.style.background = `radial-gradient(320px circle at ${e.clientX-r.left}px ${e.clientY-r.top}px, rgba(100,87,241,.08), transparent 60%)`;
   };
-
   return (
-    <article
-      ref={ref as React.RefObject<HTMLElement>}
-      className={`sp-card ${className}`}
-      style={style}
-      onMouseMove={onMove}
-    >
+    <article ref={ref as React.RefObject<HTMLElement>} className={`sp-card ${className}`} style={{ height:"100%", ...style }} onMouseMove={onMove}>
       <div ref={glowRef} className="sp-card-glow" />
       {children}
     </article>
   );
 }
 
-/* ════════════════════════════════════════════════
-   CARD 1 — Product Managers (version history)
-════════════════════════════════════════════════ */
-function PMCard() {
+/* ─── SHARED HELPERS ─────────────────────────── */
+const P = 20; // base card padding
+function Badge({ bg, icon, shadow }: { bg:string; icon:React.ReactNode; shadow?:string }) {
   return (
-    <GlowCard>
-      <div className="sp-card-body">
-        <h3>
-          <span className="sp-badge sp-badge-indigo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/>
-              <path d="M6 9v6"/><path d="M6 12c0 3.5 3 6 6 6h3.5"/>
-            </svg>
-          </span>
-          Product managers
-        </h3>
-        <p className="sp-lead">Go from insight to prototype in hours and test ideas with your team before the day is over.</p>
-      </div>
-      <div className="sp-visual">
-        <div className="sp-vh-head">
-          <div className="sp-vh-title">Version history</div>
-          <div className="sp-vh-search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            Search versions
-          </div>
-        </div>
-        <div className="sp-vh-section">BOOKMARKED · 4</div>
-        <div className="sp-tree">
-          <div className="sp-commit sp-commit-live">
-            <div className="sp-commit-title">Landing page · v4 <span className="sp-branch-label">main</span></div>
-            <div className="sp-commit-meta">Published · Jun 7 6:00PM</div>
-            <span className="sp-revert">Open</span>
-          </div>
-          <div className="sp-commit sp-commit-indigo sp-commit-branch">
-            <div className="sp-commit-title">Hero CTA experiment</div>
-            <div className="sp-commit-meta">Mira · 12 min ago</div>
-            <span className="sp-revert">Revert</span>
-          </div>
-          <div className="sp-commit sp-commit-indigo">
-            <div className="sp-commit-title">Pricing copy revision</div>
-            <div className="sp-commit-meta">Jaden · 2h ago</div>
-            <span className="sp-revert">Revert</span>
-          </div>
-        </div>
-      </div>
-    </GlowCard>
+    <div style={{ width:44, height:44, borderRadius:13, background:bg, display:"grid", placeItems:"center", marginBottom:14, flexShrink:0, boxShadow: shadow||"none" }}>
+      {icon}
+    </div>
   );
+}
+function AccentBar({ grad }: { grad:string }) {
+  return <div style={{ width:28, height:3, borderRadius:2, background:grad, margin:"8px 0 10px" }} />;
 }
 
 /* ════════════════════════════════════════════════
-   CARD 2 — Entrepreneurs (deploy + share)
+   CARD 1 — Startup teams  (large left, row 1)
 ════════════════════════════════════════════════ */
-function EntreCard() {
-  return (
-    <GlowCard>
-      <div className="sp-card-body">
-        <h3>
-          <span className="sp-badge sp-badge-pink">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M5 13l4 4L19 7"/><path d="M5 19h14" strokeOpacity=".5"/>
-            </svg>
-          </span>
-          Entrepreneurs
-        </h3>
-        <p className="sp-lead">Launch a full business in days, not months. From landing page to product, all in one flow.</p>
-      </div>
-      <div className="sp-visual">
-        <div className="sp-deploy-card" style={{ position: "relative" }}>
-          <span className="sp-build-tag">● LIVE</span>
-          <div className="sp-deploy-title">Publish your project</div>
-          <div className="sp-deploy-row">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18"/></svg>
-            <span style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 12 }}>https://dunder-mifflin.com</span>
-          </div>
-          <div className="sp-deploy-row">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>Deployed <strong style={{ color: "var(--sp-ink)" }}>42s ago</strong> · build #128</span>
-          </div>
-          <div className="sp-deploy-row">
-            <span className="sp-status-dot" />
-            <span style={{ color: "#22c55e", fontWeight: 600 }}>Up to date</span>
-            <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--sp-muted)" }}>edge · 14 regions</span>
-          </div>
-          <div style={{ marginTop: 14, fontSize: 12, color: "var(--sp-muted)" }}>Share with friends and coworkers</div>
-          <div className="sp-share-row">
-            {[
-              <svg key="x" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2H21l-6.52 7.451L22 22h-6.797l-4.46-5.83L5.643 22H2.886l7.013-8.012L2 2h6.984l4.03 5.341L18.244 2zM17.18 20.27h1.6L7.96 3.64H6.243L17.18 20.27z"/></svg>,
-              <svg key="li" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.5 18H6V10h2.5v8zM7.25 8.7a1.45 1.45 0 110-2.9 1.45 1.45 0 010 2.9zM18.5 18H16v-4.3c0-1.05-.02-2.4-1.46-2.4-1.46 0-1.69 1.14-1.69 2.32V18H10.4V10h2.36v1.1h.03c.33-.62 1.13-1.27 2.33-1.27 2.49 0 2.95 1.64 2.95 3.77V18z"/></svg>,
-              <svg key="sl" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2a2 2 0 100 4h2V4a2 2 0 00-2-2zm5 5a2 2 0 104 0V5a2 2 0 10-4 0v2zM7 9a2 2 0 100 4h7a2 2 0 100-4H7zm10 7a2 2 0 10-4 0v2a2 2 0 104 0v-2zM10 22a2 2 0 102-2H10v2zM3 11a2 2 0 100 4 2 2 0 000-4z"/></svg>,
-              <svg key="em" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>,
-              <svg key="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1-1"/></svg>,
-            ].map((icon, i) => (
-              <button key={i} className="sp-share-btn">{icon}</button>
-            ))}
-          </div>
-          <button className="sp-update-btn">Push update</button>
-        </div>
-      </div>
-    </GlowCard>
-  );
-}
-
-/* ════════════════════════════════════════════════
-   CARD 3 — Marketers (animated chart)
-════════════════════════════════════════════════ */
-function MarketersCard() {
-  return (
-    <GlowCard>
-      <div className="sp-card-body">
-        <h3>
-          <span className="sp-badge sp-badge-green">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>
-            </svg>
-          </span>
-          Marketers
-        </h3>
-        <p className="sp-lead">Spin up high-performing campaign pages in hours, with SEO and hosting built in.</p>
-      </div>
-      <div className="sp-visual">
-        <div className="sp-chart-head">
-          <div>
-            <div className="sp-chart-title">Unique visitors</div>
-            <div className="sp-chart-stat">
-              <span className="sp-chart-big">12,438</span>
-              <span className="sp-chart-delta">▲ 38.2%</span>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 6 }}>
-            <span className="sp-range-pill">7D</span>
-            <span className="sp-range-pill sp-range-active">30D</span>
-          </div>
-        </div>
-        <div className="sp-chart-wrap">
-          <svg viewBox="0 0 320 130" preserveAspectRatio="none" style={{ width: "100%", height: "100%", overflow: "visible" }}>
-            <defs>
-              <linearGradient id="spChartGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#6457f1"/>
-                <stop offset="100%" stopColor="#e95aa8"/>
-              </linearGradient>
-              <linearGradient id="spChartArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b7cff" stopOpacity=".35"/>
-                <stop offset="100%" stopColor="#8b7cff" stopOpacity="0"/>
-              </linearGradient>
-            </defs>
-            <g stroke="rgba(15,17,38,.06)" strokeWidth="1">
-              <line x1="0" y1="32" x2="320" y2="32"/>
-              <line x1="0" y1="65" x2="320" y2="65"/>
-              <line x1="0" y1="98" x2="320" y2="98"/>
-            </g>
-            <path className="sp-chart-area" d="M0,100 L40,90 L80,82 L120,72 L160,55 L200,46 L240,32 L280,28 L320,22 L320,130 L0,130 Z" fill="url(#spChartArea)"/>
-            <path className="sp-chart-path" d="M0,100 L40,90 L80,82 L120,72 L160,55 L200,46 L240,32 L280,28 L320,22" fill="none" stroke="url(#spChartGrad)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-            {([
-              [40, 90, 0.6], [120, 72, 1.0], [200, 46, 1.4], [280, 28, 1.7],
-            ] as [number, number, number][]).map(([cx, cy, delay], i) => (
-              <circle key={i} cx={cx} cy={cy} r="4" fill="#fff" stroke="#6457f1" strokeWidth="2.5" className="sp-chart-dot" style={{ animationDelay: `${delay}s` }}/>
-            ))}
-            <circle cx="320" cy="22" r="5" fill="#fff" stroke="#6457f1" strokeWidth="2.5" className="sp-chart-dot sp-chart-dot-live" style={{ animationDelay: "2s" }}/>
-          </svg>
-          <div className="sp-chart-tip" style={{ left: "100%", top: 22 }}>May 16 · 12.4k</div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--sp-muted)", marginTop: 8, fontFamily: "JetBrains Mono, monospace" }}>
-          <span>Apr 16</span><span>Apr 30</span><span>May 9</span><span>May 16</span>
-        </div>
-      </div>
-    </GlowCard>
-  );
-}
-
-/* ════════════════════════════════════════════════
-   CARD 4 — Agencies (3D card stack)
-════════════════════════════════════════════════ */
-function AgenciesCard() {
-  return (
-    <GlowCard>
-      <div className="sp-card-body">
-        <h3>
-          <span className="sp-badge sp-badge-amber">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>
-            </svg>
-          </span>
-          Agencies
-        </h3>
-        <p className="sp-lead">Multiply your impact: deliver more projects, faster, without scaling headcount.</p>
-      </div>
-      <div className="sp-visual" style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 24 }}>
-        <div className="sp-stack">
-          <div className="sp-proj sp-p1">
-            <h4>Northwind Co.</h4>
-            <p>We craft extraordinary digital experiences</p>
-            <div className="sp-corner sp-corner-orange"/>
-          </div>
-          <div className="sp-proj sp-p2">
-            <h4>Studio Halcyon</h4>
-            <p>Learn like you&apos;re chatting with a smart friend</p>
-            <div className="sp-corner sp-corner-amber"/>
-          </div>
-          <div className="sp-proj sp-p3">
-            <h4>Inkwell AI</h4>
-            <p>500,000+ prompts shipped this quarter</p>
-            <div className="sp-corner sp-corner-green"/>
-          </div>
-          <div className="sp-stack-tag">
-            <span className="sp-stack-dot"/>3 client projects · all healthy
-          </div>
-        </div>
-      </div>
-    </GlowCard>
-  );
-}
-
-/* ════════════════════════════════════════════════
-   CARD 5 — Students (auto-progress checklist)
-════════════════════════════════════════════════ */
-const PLAN_ITEMS = [
-  "Analyze current project structure",
-  "Design todo component structure",
-  "Create data types and interfaces",
-  "Implement todo state management",
-  "Wire up filtering & persistence",
-];
-
-function StudentsCard() {
-  const [activeIdx, setActiveIdx] = useState(3);
-  const [doneCount, setDoneCount] = useState(3);
-
+function StartupCard() {
+  const [active, setActive] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => {
-      setActiveIdx(prev => {
-        const next = prev + 1;
-        if (next >= PLAN_ITEMS.length) {
-          // reset
-          setTimeout(() => { setActiveIdx(3); setDoneCount(3); }, 1800);
-          return prev;
-        }
-        setDoneCount(next);
-        return next;
-      });
-    }, 2200);
+    const id = setInterval(() => setActive(p => (p+1)%4), 1500);
     return () => clearInterval(id);
   }, []);
-
-  const getState = (i: number) => {
-    if (i < activeIdx) return "done";
-    if (i === activeIdx) return "active";
-    return "pending";
-  };
-
+  const steps = [
+    { label:"Database", color:"#635BFF", bg:"rgba(99,91,255,.1)"  },
+    { label:"Auth",     color:"#00A37A", bg:"rgba(0,163,122,.1)"  },
+    { label:"UI",       color:"#FF5996", bg:"rgba(255,89,150,.1)" },
+    { label:"Deploy",   color:"#9B6CFB", bg:"rgba(155,108,251,.1)"},
+  ];
   return (
-    <GlowCard>
-      <div className="sp-card-body">
-        <h3>
-          <span className="sp-badge sp-badge-violet">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M7 11v5c0 1 2 3 5 3s5-2 5-3v-5"/>
-            </svg>
-          </span>
-          Students &amp; builders
-        </h3>
-        <p className="sp-lead">Learn by doing. Take ideas from class or side projects and turn them into fully working apps.</p>
+    <GlowCard style={{ display:"flex", flexDirection:"column", background:"white" }}>
+      <div style={{ padding:`${P}px ${P}px 0`, flex:1 }}>
+        <Badge bg="linear-gradient(135deg,#635BFF,#9B6CFB)" shadow="0 6px 16px -4px rgba(99,91,255,.4)"
+          icon={<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--indigo)", margin:"0 0 6px", opacity:.9 }}>Startup teams</p>
+        <h3 style={{ margin:0, fontSize:20, fontWeight:800, letterSpacing:"-.025em", color:"var(--ink)", lineHeight:1.2 }}>Ship before momentum fades</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--indigo),var(--violet))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.58, margin:"0 0 5px" }}>Launch new products, validate concepts, and iterate quickly without slowing down on development.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Generate complete applications, databases, authentication, and interfaces from simple instructions.</p>
       </div>
-      <div className="sp-visual">
-        <div className="sp-plan-panel">
-          <div className="sp-plan-title">
-            Plan <span className="sp-badge-mini">AUTO-RUN</span>
-            <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--sp-muted)", fontFamily: "JetBrains Mono, monospace" }}>
-              {doneCount}/{PLAN_ITEMS.length} complete
-            </span>
-          </div>
-          {PLAN_ITEMS.map((item, i) => {
-            const state = getState(i);
-            return (
-              <div key={item} className={`sp-plan-item sp-plan-${state}`}>
-                <div className="sp-check">
-                  {state === "done" && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5">
-                      <path d="M5 12l5 5L20 7"/>
-                    </svg>
-                  )}
+      {/* Pipeline */}
+      <div style={{ margin:`14px ${P}px ${P}px`, background:"linear-gradient(160deg,rgba(240,238,254,.65),rgba(248,247,255,.45))", borderRadius:16, border:"1px solid rgba(99,91,255,.1)", padding:"12px 12px 10px" }}>
+        <p style={{ fontSize:9, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--ink-mute)", margin:"0 0 10px" }}>Build pipeline</p>
+        <div style={{ display:"flex", alignItems:"center", gap:4 }}>
+          {steps.map((s, i) => (
+            <div key={s.label} style={{ display:"flex", alignItems:"center", gap:4, flex:1 }}>
+              <div style={{ flex:1, background:"white", border:`1.5px solid ${i===active ? s.color : "var(--line-soft)"}`, borderRadius:11, padding:"8px 4px 6px", display:"flex", flexDirection:"column", alignItems:"center", gap:4, boxShadow: i===active ? `0 4px 14px -4px ${s.color}44` : "none", transition:"all .45s cubic-bezier(.22,1,.36,1)", transform: i===active ? "translateY(-2px) scale(1.05)" : "scale(1)" }}>
+                <div style={{ width:24, height:24, borderRadius:7, background: i<=active ? s.bg : "var(--cream-2)", color:s.color, display:"grid", placeItems:"center", transition:"all .4s" }}>
+                  {i < active
+                    ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={s.color} strokeWidth="3"><path d="M5 12l5 5L20 7"/></svg>
+                    : i === active
+                    ? <div style={{ width:7, height:7, borderRadius:"50%", background:s.color, boxShadow:`0 0 0 3px ${s.color}30`, animation:"spHeartbeat 1.4s ease-in-out infinite" }} />
+                    : <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--line)" }} />
+                  }
                 </div>
-                {item}
-                <span className="sp-step">0{i + 1}</span>
+                <span style={{ fontSize:9, fontWeight:700, color: i===active ? s.color : i<active ? "var(--ink)" : "var(--ink-mute)", letterSpacing:".02em", transition:"color .3s" }}>{s.label}</span>
+                <span style={{ fontSize:8, fontWeight:700, padding:"1px 5px", borderRadius:999, background: i<active ? "rgba(0,163,122,.12)" : i===active ? `${s.color}18` : "transparent", color: i<active ? "#007964" : i===active ? s.color : "transparent", transition:"all .3s" }}>
+                  {i<active ? "Done" : i===active ? "Live" : "·"}
+                </span>
               </div>
-            );
-          })}
+              {i < steps.length-1 && <div style={{ fontSize:11, color: i<active ? "var(--indigo)" : "var(--line)", fontWeight:700, flexShrink:0, transition:"color .4s" }}>→</div>}
+            </div>
+          ))}
         </div>
       </div>
     </GlowCard>
@@ -411,43 +156,215 @@ function StudentsCard() {
 }
 
 /* ════════════════════════════════════════════════
-   PIPELINE SECTION
+   CARD 2 — Product & innovation  (top-right)
+════════════════════════════════════════════════ */
+function ProductCard() {
+  return (
+    <GlowCard style={{ background:"white" }}>
+      <div style={{ padding:P }}>
+        <Badge bg="linear-gradient(135deg,var(--coral-soft),#FFD0DF)" shadow="0 4px 12px -4px rgba(255,89,150,.22)"
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--coral)", margin:"0 0 6px", opacity:.9 }}>Product &amp; innovation teams</p>
+        <h3 style={{ margin:0, fontSize:18, fontWeight:800, letterSpacing:"-.022em", color:"var(--ink)", lineHeight:1.2 }}>Test ideas in real environments</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--coral),var(--peach))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.55, margin:"0 0 6px" }}>Explore new features, workflows, and experiments without waiting through engineering backlogs.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Turn rough concepts into usable software your team can review, refine, and deploy instantly.</p>
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ════════════════════════════════════════════════
+   CARD 3 — Marketing & growth  (bottom-right)
+════════════════════════════════════════════════ */
+function MarketingCard() {
+  return (
+    <GlowCard style={{ background:"white" }}>
+      <div style={{ padding:P }}>
+        <Badge bg="linear-gradient(135deg,var(--mint-soft),#C6F8EE)" shadow="0 4px 12px -4px rgba(0,212,177,.22)"
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" strokeWidth="2.2" strokeLinecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--emerald)", margin:"0 0 6px", opacity:.9 }}>Marketing &amp; growth teams</p>
+        <h3 style={{ margin:0, fontSize:18, fontWeight:800, letterSpacing:"-.022em", color:"var(--ink)", lineHeight:1.2 }}>Launch without dependencies</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--mint),var(--emerald))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.55, margin:"0 0 6px" }}>Create launch pages, acquisition funnels, and branded web experiences at the speed campaigns move.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Publish optimized pages with hosting, analytics, SEO, and forms already connected.</p>
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ════════════════════════════════════════════════
+   CARD 4 — Agencies  (row 2 left)
+════════════════════════════════════════════════ */
+function AgenciesCard() {
+  const [widths, setWidths] = useState([0,0,0]);
+  useEffect(() => {
+    const t = setTimeout(() => setWidths([78,52,92]), 400);
+    const iv = setInterval(() => setWidths([
+      Math.max(40,Math.min(97,78+(Math.random()-.5)*14)),
+      Math.max(25,Math.min(78,52+(Math.random()-.5)*12)),
+      Math.max(78,Math.min(99,92+(Math.random()-.5)*7)),
+    ]), 2400);
+    return () => { clearTimeout(t); clearInterval(iv); };
+  }, []);
+  const rows = [
+    { name:"Brand site",   dot:"#00D4B1", label:"In progress", sc:"var(--emerald)", sb:"var(--mint-soft)",  wi:0, bar:"linear-gradient(90deg,#00D4B1,#00A37A)" },
+    { name:"SaaS landing", dot:"#F8BC42", label:"Review",      sc:"#A36F00",        sb:"var(--gold-soft)",  wi:1, bar:"linear-gradient(90deg,#F8BC42,#FFB17A)" },
+    { name:"Mobile app",   dot:"#C8D0DC", label:"Done",        sc:"var(--ink-mute)",sb:"var(--cream-2)",    wi:2, bar:"linear-gradient(90deg,#C8D0DC,#D8E0EC)"  },
+  ];
+  return (
+    <GlowCard style={{ display:"flex", flexDirection:"column", position:"relative", background:"white" }}>
+      <div style={{ position:"absolute", top:16, right:16, width:34, height:34, borderRadius:"50%", background:"linear-gradient(135deg,var(--peach),var(--coral))", display:"grid", placeItems:"center", boxShadow:"0 6px 16px rgba(255,89,150,.36)", zIndex:3, animation:"rolesBadgePop 3s ease-in-out infinite alternate" }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <div style={{ padding:`${P}px ${P}px 0`, flex:1 }}>
+        <Badge bg="linear-gradient(135deg,var(--peach-soft),#FFDECE)" shadow="0 4px 12px -4px rgba(255,177,122,.28)"
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--peach)" strokeWidth="2.2" strokeLinecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"#C45A1F", margin:"0 0 6px", opacity:.9 }}>Agencies &amp; service businesses</p>
+        <h3 style={{ margin:0, fontSize:20, fontWeight:800, letterSpacing:"-.025em", color:"var(--ink)", lineHeight:1.18 }}>Deliver custom software at scale</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--peach),var(--coral))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.55, margin:"0 0 5px" }}>Build client-facing platforms, dashboards, and workflows faster while handling more projects simultaneously.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Reduce repetitive setup work and accelerate delivery using AI-assisted app generation.</p>
+      </div>
+      <div style={{ margin:`12px ${P}px ${P}px`, background:"linear-gradient(160deg,rgba(255,233,220,.5),rgba(255,248,244,.4))", borderRadius:14, border:"1px solid rgba(255,177,122,.12)", padding:"11px 12px" }}>
+        <p style={{ fontSize:9, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--ink-mute)", margin:"0 0 9px" }}>Projects</p>
+        {rows.map((p, i) => (
+          <div key={p.name} style={{ display:"flex", alignItems:"center", gap:8, marginBottom: i<2 ? 7 : 0, padding:"6px 10px", background:"white", borderRadius:9, border:"1px solid var(--line-soft)", boxShadow:"0 1px 3px rgba(10,37,64,.04)" }}>
+            <div style={{ width:7, height:7, borderRadius:"50%", background:p.dot, flexShrink:0 }} />
+            <span style={{ flex:1, fontSize:12, fontWeight:600, color:"var(--ink)" }}>{p.name}</span>
+            <div style={{ width:52, height:4, background:"var(--line-soft)", borderRadius:2, overflow:"hidden", flexShrink:0 }}>
+              <div style={{ height:"100%", width:`${widths[p.wi]}%`, background:p.bar, borderRadius:2, transition:"width 2s cubic-bezier(.34,1.2,.64,1)" }} />
+            </div>
+            <span style={{ fontSize:10, fontWeight:700, padding:"2px 7px", borderRadius:5, background:p.sb, color:p.sc, whiteSpace:"nowrap" }}>{p.label}</span>
+          </div>
+        ))}
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ════════════════════════════════════════════════
+   CARD 5 — Operations  (row 2 center)
+════════════════════════════════════════════════ */
+function OperationsCard() {
+  const [nodeIdx, setNodeIdx] = useState(1);
+  useEffect(() => {
+    const id = setInterval(() => setNodeIdx(p => p>=3 ? 0 : p+1), 1400);
+    return () => clearInterval(id);
+  }, []);
+  const nodes = ["Request","Approve","Done"];
+  const fillW = nodeIdx === 0 ? "0%" : nodeIdx === 1 ? "0%" : nodeIdx === 2 ? "50%" : "100%";
+  return (
+    <GlowCard style={{ display:"flex", flexDirection:"column", background:"white" }}>
+      <div style={{ padding:`${P}px ${P}px 0`, flex:1 }}>
+        <Badge bg="linear-gradient(135deg,#EEF9FF,#D0EFFF)" shadow="0 4px 12px -4px rgba(0,184,230,.2)"
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sky-deep)" strokeWidth="2.2" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--sky-deep)", margin:"0 0 6px", opacity:.9 }}>Operations &amp; business teams</p>
+        <h3 style={{ margin:0, fontSize:20, fontWeight:800, letterSpacing:"-.025em", color:"var(--ink)", lineHeight:1.18 }}>Automate the work behind the scenes</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--sky),var(--sky-deep))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.55, margin:"0 0 5px" }}>Replace fragmented tools and manual processes with software built around how your company actually works.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Create approval systems, CRMs, onboarding tools, reporting dashboards, and operational workflows visually.</p>
+      </div>
+      {/* Nodes */}
+      <div style={{ margin:`12px ${P}px ${P}px`, background:"linear-gradient(160deg,rgba(238,249,255,.65),rgba(248,253,255,.5))", borderRadius:14, border:"1px solid rgba(0,184,230,.12)", padding:"14px 16px" }}>
+        <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", position:"relative" }}>
+          <div style={{ position:"absolute", left:17, right:17, top:15, height:2, background:"repeating-linear-gradient(90deg,rgba(0,184,230,.28) 0 4px,transparent 4px 9px)", zIndex:0 }} />
+          <div style={{ position:"absolute", left:17, top:15, height:2, background:"linear-gradient(90deg,var(--sky),var(--sky-deep))", borderRadius:2, transition:"width .7s cubic-bezier(.22,1,.36,1)", zIndex:1, width:fillW }} />
+          {nodes.map((n, i) => (
+            <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:6, zIndex:2, position:"relative" }}>
+              <div style={{ width:32, height:32, borderRadius:"50%", background: i<nodeIdx ? "linear-gradient(135deg,var(--sky),var(--sky-deep))" : "white", border:`2px solid ${i<nodeIdx ? "transparent" : i===nodeIdx ? "var(--sky-deep)" : "var(--line)"}`, display:"grid", placeItems:"center", boxShadow: i===nodeIdx ? "0 0 0 4px rgba(0,184,230,.18), 0 3px 10px -4px rgba(0,184,230,.4)" : i<nodeIdx ? "0 3px 10px -4px rgba(0,184,230,.38)" : "none", transition:"all .5s cubic-bezier(.22,1,.36,1)" }}>
+                {i<nodeIdx
+                  ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round"><path d="M5 12l5 5L20 7"/></svg>
+                  : i===nodeIdx
+                  ? <div style={{ width:8, height:8, borderRadius:"50%", background:"var(--sky-deep)", animation:"spHeartbeat 1.4s ease-in-out infinite" }} />
+                  : <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--line)" }} />
+                }
+              </div>
+              <span style={{ fontSize:10, fontWeight:700, color: i<=nodeIdx ? "var(--sky-deep)" : "var(--ink-mute)", whiteSpace:"nowrap", letterSpacing:".02em", transition:"color .4s" }}>{n}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ════════════════════════════════════════════════
+   CARD 6 — Independent builders  (row 2 right)
+════════════════════════════════════════════════ */
+function BuildersCard() {
+  const [pulse, setPulse] = useState(0);
+  const [shimmer, setShimmer] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setPulse(p => (p+1)%4), 900);
+    const id2 = setInterval(() => { setShimmer(true); setTimeout(() => setShimmer(false), 700); }, 3000);
+    return () => { clearInterval(id); clearInterval(id2); };
+  }, []);
+  const blocks = [
+    "linear-gradient(135deg,#F0EFFE,#E4E0FF)",
+    "linear-gradient(135deg,var(--coral-soft),#FFCDD9)",
+    "linear-gradient(135deg,var(--mint-soft),#C4F5E6)",
+    "linear-gradient(135deg,var(--gold-soft),#FFE5A6)",
+  ];
+  return (
+    <GlowCard style={{ display:"flex", flexDirection:"column", background:"white" }}>
+      <div style={{ padding:`${P}px ${P}px 0`, flex:1 }}>
+        <Badge bg="linear-gradient(135deg,#F4F2FF,#EAE6FF)" shadow="0 4px 12px -4px rgba(122,115,255,.24)"
+          icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" strokeWidth="2.2" strokeLinecap="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M7 11v5c0 1 2 3 5 3s5-2 5-3v-5"/></svg>} />
+        <p style={{ fontSize:10, fontWeight:700, letterSpacing:".12em", textTransform:"uppercase", color:"var(--violet)", margin:"0 0 6px", opacity:.9 }}>Independent builders</p>
+        <h3 style={{ margin:0, fontSize:20, fontWeight:800, letterSpacing:"-.025em", color:"var(--ink)", lineHeight:1.18 }}>Create products without technical overhead</h3>
+        <AccentBar grad="linear-gradient(90deg,var(--violet),var(--indigo))" />
+        <p style={{ fontSize:13, color:"var(--ink-soft)", lineHeight:1.55, margin:"0 0 5px" }}>Bring side projects, AI ideas, and business concepts to life without becoming a full-stack engineer.</p>
+        <p style={{ fontSize:11.5, color:"var(--ink-mute)", lineHeight:1.5, margin:0 }}>Design, customize, and launch production-ready applications from a single workspace.</p>
+      </div>
+      {/* Workspace */}
+      <div style={{ margin:`12px ${P}px ${P}px`, background:"white", borderRadius:12, border:"1px solid var(--line-soft)", padding:"10px 11px", boxShadow:"0 2px 8px -4px rgba(10,37,64,.07)", position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", inset:0, background:"linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)", transform: shimmer ? "translateX(130%)" : "translateX(-130%)", transition: shimmer ? "transform .65s ease" : "none", pointerEvents:"none", zIndex:5 }} />
+        <div style={{ display:"flex", alignItems:"center", gap:4, marginBottom:8 }}>
+          {["#FF6058","#FFBD2D","#28C940"].map(c => <div key={c} style={{ width:7, height:7, borderRadius:"50%", background:c }} />)}
+          <div style={{ flex:1, height:9, background:"var(--line-soft)", borderRadius:4, marginLeft:7 }} />
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:5 }}>
+          {blocks.map((bg, i) => (
+            <div key={i} style={{ height:24, borderRadius:6, background:bg, transition:"opacity .4s, transform .4s", opacity: i===pulse ? 1 : .6, transform: i===pulse ? "scale(1.04)" : "scale(1)" }} />
+          ))}
+        </div>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:8 }}>
+          <div style={{ fontSize:9.5, color:"var(--emerald)", fontWeight:700, display:"flex", alignItems:"center", gap:4 }}>
+            <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--mint)", boxShadow:"0 0 0 3px rgba(0,212,177,.22)", animation:"spHeartbeat 1.6s ease-in-out infinite" }} />
+            Live
+          </div>
+          <button style={{ padding:"4px 10px", borderRadius:7, background:"linear-gradient(135deg,var(--violet),var(--indigo))", color:"white", fontSize:10, fontWeight:700, border:"none", cursor:"pointer", boxShadow:"0 3px 9px rgba(99,91,255,.36)" }}>Publish →</button>
+        </div>
+        <div style={{ position:"absolute", top:-9, right:11, background:"linear-gradient(135deg,var(--indigo),var(--violet))", color:"white", fontSize:10, fontWeight:700, padding:"3px 8px", borderRadius:7, boxShadow:"0 3px 9px rgba(99,91,255,.36)" }}>&lt;/&gt;</div>
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ════════════════════════════════════════════════
+   PIPELINE — UNCHANGED
 ════════════════════════════════════════════════ */
 function Pipeline() {
   const steps = [
-    {
-      num: 1, title: "Capture", desc: "Drop a sketch, a doc, a Loom. Atlas reads context like a teammate.",
-      icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6457f1" strokeWidth="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>,
-    },
-    {
-      num: 2, title: "Design", desc: "Live prototypes you can click within seconds — no Figma round-trips.",
-      icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a463f6" strokeWidth="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 12h6M7 15h4"/></svg>,
-    },
-    {
-      num: 3, title: "Build", desc: "Real code, real components, real types. Editable end-to-end.",
-      icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e95aa8" strokeWidth="2"><path d="M4 17l5-5-5-5"/><path d="M12 19h8"/></svg>,
-    },
-    {
-      num: 4, title: "Ship", desc: "One click to a global edge. Versioned, monitored, reversible.",
-      icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2"><path d="M5 13l4 4L19 7"/><circle cx="12" cy="12" r="9"/></svg>,
-    },
+    { num:1, title:"Capture", desc:"Drop a sketch, a doc, a Loom. Atlas reads context like a teammate.", icon:<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6457f1" strokeWidth="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> },
+    { num:2, title:"Design",  desc:"Live prototypes you can click within seconds — no Figma round-trips.", icon:<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a463f6" strokeWidth="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 12h6M7 15h4"/></svg> },
+    { num:3, title:"Build",   desc:"Real code, real components, real types. Editable end-to-end.", icon:<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e95aa8" strokeWidth="2"><path d="M4 17l5-5-5-5"/><path d="M12 19h8"/></svg> },
+    { num:4, title:"Ship",    desc:"One click to a global edge. Versioned, monitored, reversible.", icon:<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2"><path d="M5 13l4 4L19 7"/><circle cx="12" cy="12" r="9"/></svg> },
   ];
-
   return (
     <div className="sp-pipeline-section">
       <div className="sp-section-head">
         <h2>From spark to <span className="sp-grad">live product</span></h2>
-        <p>Atlas runs the full pipeline in the background while you stay in flow. Watch ideas travel.</p>
+        <p>OneAtlas runs the full pipeline so your team can focus on building, not configuring infrastructure.</p>
       </div>
       <div className="sp-pipeline">
-        <div className="sp-signal"/>
+        <div className="sp-signal" />
         <div className="sp-pipe-track">
           {steps.map(s => (
             <div key={s.num} className="sp-pipe-step">
               <div className="sp-pipe-icon">
-                <div className="sp-pipe-ring"/>
-                <div className="sp-pipe-num">{s.num}</div>
-                {s.icon}
+                <div className="sp-pipe-ring" /><div className="sp-pipe-num">{s.num}</div>{s.icon}
               </div>
               <div className="sp-pipe-title">{s.title}</div>
               <p className="sp-pipe-desc">{s.desc}</p>
@@ -465,48 +382,51 @@ function Pipeline() {
 export function RolesBento() {
   return (
     <section className="sp-section">
-      {/* Background */}
       <div className="sp-bg" aria-hidden="true">
-        <div className="sp-bg-grid"/>
-        <div className="sp-blob sp-b1"/>
-        <div className="sp-blob sp-b2"/>
-        <div className="sp-blob sp-b3"/>
-        <div className="sp-blob sp-b4"/>
+        <div className="sp-bg-grid" />
+        <div className="sp-blob sp-b1" /><div className="sp-blob sp-b2" />
+        <div className="sp-blob sp-b3" /><div className="sp-blob sp-b4" />
         <Constellation />
-        <div className="sp-noise"/>
+        <div className="sp-noise" />
       </div>
 
-      <div className="container-x" style={{ position: "relative", zIndex: 1 }}>
-        {/* Hero text */}
+      <div className="container-x" style={{ position:"relative", zIndex:1 }}>
+        {/* Header */}
         <div className="sp-hero">
-          <div className="sp-eyebrow">
-            <span className="sp-pulse"/>
-            New: ship your first build in under 90 seconds
+          <div className="sp-eyebrow"><span className="sp-pulse" />Built for people who move fast</div>
+          <h2 className="sp-hero-title">OneAtlas turns ideas into <span className="sp-grad">working software</span></h2>
+          <p className="sp-hero-sub">Create AI apps, internal tools, customer portals, automations, and full products — without managing codebases, infrastructure, or complex workflows.</p>
+        </div>
+
+        {/* ROW 1: Large LEFT (55%) + 2 stacked RIGHT (45%) */}
+        <div style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr", gap:12, marginBottom:12 }}>
+          <StartupCard />
+          <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+            <div style={{ flex:1 }}><ProductCard /></div>
+            <div style={{ flex:1 }}><MarketingCard /></div>
           </div>
-          <h2 className="sp-hero-title">
-            OneAtlas gives you <span className="sp-grad">superpowers</span>
-          </h2>
-          <p className="sp-hero-sub">
-            From idea to live product, Atlas adapts to the way you work — turning every vision into something real &amp; fast.
-          </p>
         </div>
 
-        {/* Row 1 — 3 cards */}
-        <div className="sp-grid-3">
-          <PMCard />
-          <EntreCard />
-          <MarketersCard />
-        </div>
-
-        {/* Row 2 — 2 cards */}
-        <div className="sp-grid-2">
+        {/* ROW 2: 3 equal cards */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12 }}>
           <AgenciesCard />
-          <StudentsCard />
+          <OperationsCard />
+          <BuildersCard />
         </div>
 
-        {/* Pipeline */}
         <Pipeline />
       </div>
+
+      <style>{`
+        @keyframes rolesBadgePop {
+          from { transform:rotate(-4deg) scale(1); }
+          to   { transform:rotate(4deg) scale(1.07); }
+        }
+        @media (max-width:900px) {
+          .sp-section .container-x > div[style*="1.4fr"] { grid-template-columns:1fr !important; }
+          .sp-section .container-x > div[style*="1fr 1fr 1fr"] { grid-template-columns:1fr !important; }
+        }
+      `}</style>
     </section>
   );
 }
